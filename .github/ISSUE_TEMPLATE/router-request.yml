@@ -1,0 +1,21 @@
+name: Support for a new router
+description: Ask for a router that has no driver yet
+labels: [driver]
+body:
+  - type: input
+    id: router
+    attributes:
+      label: Brand, model, firmware
+    validations:
+      required: true
+  - type: textarea
+    id: admin
+    attributes:
+      label: How do you open its admin page?
+      description: Address, whether it asks for a login, whether it is OpenWrt, MikroTik, Keenetic, ASUS or a stock firmware.
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Can you help test?
+      options:
+        - label: I can run commands on my router and paste masked output

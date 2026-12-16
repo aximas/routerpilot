@@ -1,0 +1,20 @@
+name: Bug
+description: Something does not work as expected
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened and what you expected
+    validations:
+      required: true
+  - type: input
+    id: router
+    attributes:
+      label: Router model and driver
+  - type: textarea
+    id: log
+    attributes:
+      label: Server console output
+      description: Remove passwords, MAC and IP addresses of your devices.
+      render: text

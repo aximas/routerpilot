@@ -1,0 +1,26 @@
+{
+  "name": "routerpilot-monorepo",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Open source panel for your home Wi-Fi router: who is connected, which channel is free, one-click fixes.",
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "scripts": {
+    "build": "pnpm -r run build",
+    "test": "vitest run",
+    "typecheck": "pnpm -r run typecheck",
+    "start": "node apps/server/dist/cli.js",
+    "demo": "node apps/server/dist/cli.js --demo",
+    "dev:server": "pnpm --filter @routerpilot/server dev",
+    "dev:web": "pnpm --filter @routerpilot/web dev"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "~5.9.0",
+    "vitest": "^4.0.0"
+  },
+  "engines": {
+    "node": ">=22.5"
+  },
+  "packageManager": "pnpm@10.28.0"
+}

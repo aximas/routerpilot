@@ -1,0 +1,30 @@
+{
+  "name": "@routerpilot/server",
+  "version": "0.1.0",
+  "description": "RouterPilot local server: REST API for the web panel and the routerpilot command.",
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "bin": {
+    "routerpilot": "./dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "dev": "tsx watch src/cli.ts --demo --no-open"
+  },
+  "dependencies": {
+    "@fastify/static": "^11.0.0",
+    "@routerpilot/core": "workspace:*",
+    "@routerpilot/driver-asus": "workspace:*",
+    "@routerpilot/driver-keenetic": "workspace:*",
+    "@routerpilot/driver-mikrotik": "workspace:*",
+    "@routerpilot/driver-openwrt": "workspace:*",
+    "@routerpilot/driver-tplink": "workspace:*",
+    "@routerpilot/scanner": "workspace:*",
+    "fastify": "^5.12.8",
+    "oui-data": "^2.1.72"
+  },
+  "devDependencies": {
+    "tsx": "^4.23.15"
+  }
+}
