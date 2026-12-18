@@ -6,6 +6,16 @@
 
 ![RouterPilot panel](docs/screenshot.png)
 
+## Screenshots
+
+| Devices (dark) | Devices (light) |
+|---|---|
+| ![Devices, dark theme](docs/screenshots/devices-dark.jpg) | ![Devices, light theme](docs/screenshots/devices-light.jpg) |
+| **Device history** | **Wi-Fi channels** |
+| ![Device history, dark theme](docs/screenshots/history-dark.jpg) | ![Wi-Fi channels, light theme](docs/screenshots/wifi-light.jpg) |
+
+Taken in demo mode (`pnpm demo`), with an emulated router.
+
 ## What it does
 
 - **Air scan.** Your computer's Wi-Fi adapter listens to the neighbours, RouterPilot draws them the way Wi-Fi analyzers do and tells you which channel is the quietest. If switching is worth it, one button applies the new channel on the router.

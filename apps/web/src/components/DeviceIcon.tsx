@@ -15,7 +15,7 @@ export const ICONS: Array<[id: string, glyph: string]> = [
   ['climate', '🌡️'],
   ['router', '📡'],
   ['watch', '⌚'],
-  ['other', '❔'],
+  ['other', '❓'],
 ];
 
 const GLYPHS = new Map(ICONS);

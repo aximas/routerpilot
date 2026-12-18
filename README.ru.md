@@ -6,6 +6,16 @@
 
 ![Панель RouterPilot](docs/screenshot.png)
 
+## Скриншоты
+
+| Устройства (тёмная) | Устройства (светлая) |
+|---|---|
+| ![Devices, dark theme](docs/screenshots/devices-dark.jpg) | ![Devices, light theme](docs/screenshots/devices-light.jpg) |
+| **История устройств** | **Wi-Fi каналы** |
+| ![Device history, dark theme](docs/screenshots/history-dark.jpg) | ![Wi-Fi channels, light theme](docs/screenshots/wifi-light.jpg) |
+
+Сняты в демо-режиме (`pnpm demo`), на эмулированном роутере.
+
 ## Что умеет
 
 - **Скан эфира.** Wi-Fi-адаптер компьютера слушает соседние сети, а RouterPilot рисует их как профессиональный анализатор и подсказывает самый свободный канал. Если переход действительно поможет, одна кнопка применит новый канал на роутере.
