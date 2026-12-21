@@ -16,6 +16,10 @@
 
 Taken in demo mode (`pnpm demo`), with an emulated router.
 
+On a phone the navigation moves to the bottom bar, and a finger can slide along a chart to read values:
+
+<img src="docs/screenshots/mobile-devices-dark.jpg" alt="Devices on a phone, dark theme" width="280"> <img src="docs/screenshots/mobile-monitoring-light-ru.jpg" alt="Internet monitoring on a phone, light theme, Russian" width="280">
+
 ## What it does
 
 - **Air scan.** Your computer's Wi-Fi adapter listens to the neighbours, RouterPilot draws them the way Wi-Fi analyzers do and tells you which channel is the quietest. If switching is worth it, one button applies the new channel on the router.
@@ -31,16 +35,18 @@ Everything runs on your computer. The router password never leaves it.
 
 ## Supported routers
 
-| Router | Status |
-| --- | --- |
-| TP-Link Archer C50 (v4) | Driver ready, protocol verified against an emulator |
-| TP-Link TL-WR841N (v14) and similar N models | Driver ready, protocol verified against an emulator |
-| Other TP-Link models with the same web UI (Archer C20, C24, C55, TL-WR840N…) | Likely to work, please report |
-| **OpenWrt** (any device with LuCI) | *Experimental.* Devices, Wi-Fi, WAN, reboot. Read-only: it never changes settings |
-| **MikroTik RouterOS 7.1+** (REST API; both `wifi` and legacy `wireless` packages) | *Experimental.* Devices, Wi-Fi, WAN, reboot. Read-only |
-| **Keenetic** (NDMS 3.x/4.x, web API) | *Experimental.* Devices, Wi-Fi, WAN, reboot. Read-only |
-| **ASUS** (AsusWRT, stock and Merlin) | *Experimental.* Devices, Wi-Fi, WAN, reboot. Read-only |
-| Any other router | Air scan and network scan only |
+| Router | Confirmed on | Notes |
+| --- | --- | --- |
+| TP-Link Archer C55 | **Real router** | The only model confirmed on hardware. Devices, traffic, Wi-Fi, channel change, reboot. `/wifi` may answer HTTP 500 on `LAN_WLAN` (being investigated) |
+| TP-Link Archer C50 (v4), TL-WR841N (v14) | Emulator only | Same web UI and protocol as the C55; driver ready, not run on these models |
+| Other TP-Link with the same web UI (C20, C24, TL-WR840N…) | Nothing yet | Likely to work, please report |
+| **OpenWrt** (any device with LuCI) | Emulator only | *Experimental.* Devices, Wi-Fi, WAN, reboot. Read-only |
+| **MikroTik RouterOS 7.1+** (REST API; `wifi` and legacy `wireless`) | Emulator only | *Experimental.* Devices, Wi-Fi, WAN, reboot. Read-only |
+| **Keenetic** (NDMS 3.x/4.x, web API) | Emulator only | *Experimental.* Devices, Wi-Fi, WAN, reboot. Read-only |
+| **ASUS** (AsusWRT, stock and Merlin) | Emulator only | *Experimental.* Devices, Wi-Fi, WAN, reboot. Read-only |
+| Any other router | n/a | Air scan and network scan only |
+
+A driver moves from *experimental* to *verified* after two independent compatibility reports on different firmware versions.
 
 *Experimental* means the driver follows the vendor's documented API and is verified against an emulator, but nobody has run it on a real router yet. If you try one, please open an issue with the result.
 

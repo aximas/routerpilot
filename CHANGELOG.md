@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+- Phone layout: navigation moves to a bottom bar, tap targets are at least 44 px, no zoom on focusing a field, nothing hides behind the bar. Checked from 320 px up.
+- Chart cards work by touch: press and slide a finger along the chart to read values.
+- Security: `GET /api/router/raw/:name` masks private data; Content-Security-Policy, `X-Frame-Options` and related headers on every response.
+- README: compatibility table says what was confirmed on real hardware.
+
 ## 0.1.0
 First public release.
 

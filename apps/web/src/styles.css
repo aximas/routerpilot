@@ -760,9 +760,11 @@ button:disabled {
 
 .switch input {
   position: absolute;
+  inset: 0;
   opacity: 0;
-  width: 44px;
-  height: 26px;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
   margin: 0;
   cursor: pointer;
 }
@@ -939,7 +941,7 @@ button:disabled {
   }
 
   .spectrum svg {
-    min-width: 640px;
+    min-width: 560px;
   }
 
   .air-verdict {
@@ -955,7 +957,8 @@ button:disabled {
 
   .device {
     grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: 'name name' 'conn traffic' 'actions actions' 'mac mac';
+    grid-template-areas: 'name actions' 'conn traffic' 'mac mac';
+    align-items: start;
     row-gap: 8px;
   }
 
@@ -963,8 +966,17 @@ button:disabled {
     text-align: right;
   }
 
-  .device-actions {
+  /* A new device has two buttons: give them their own row instead of squeezing the name. */
+  .device.is-new {
+    grid-template-areas: 'name name' 'actions actions' 'conn traffic' 'mac mac';
+  }
+
+  .device.is-new .device-actions {
     justify-content: flex-start;
+  }
+
+  .device-actions {
+    justify-content: flex-end;
   }
 
   .lower {
@@ -1159,6 +1171,10 @@ button:disabled {
   gap: 12px;
   padding: 6px 0;
   border-bottom: 1px solid var(--line);
+}
+.events li > span:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .event-kind {
   min-width: 7em;
@@ -1387,4 +1403,125 @@ button:disabled {
   border-radius: 8px;
   padding: 12px;
   resize: vertical;
+}
+
+/* ---------- phones ---------- */
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* Fingers are bigger than a mouse pointer: 44px is the usual minimum for a tap target. */
+@media (pointer: coarse) {
+  button,
+  select,
+  input:not([type='checkbox']):not([type='radio']) {
+    min-height: 44px;
+  }
+  .lang button,
+  .theme-toggle,
+  .switch {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  /* iOS Safari zooms the page when a field with a smaller font gets focus. */
+  input,
+  select,
+  textarea {
+    font-size: max(16px, 1em);
+  }
+}
+
+@media (max-width: 640px) {
+  .page {
+    /* room for the bottom bar */
+    padding-bottom: calc(88px + env(safe-area-inset-bottom));
+  }
+
+  .topbar {
+    gap: 12px;
+    padding: 14px 0;
+  }
+
+  .router-line {
+    flex: 1 1 100%;
+    order: 3;
+  }
+
+  /* The main navigation sits at the bottom, where the thumb is. */
+  .tabs {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 0;
+    margin: 0;
+    padding: 0 4px env(safe-area-inset-bottom);
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+    border-bottom: 0;
+    box-shadow: 0 -8px 24px -12px var(--shadow);
+  }
+
+  .tabs a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 56px;
+    padding: 6px 2px;
+    margin: 0;
+    font-size: 13px;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    border-bottom: 0;
+    border-top: 2px solid transparent;
+  }
+
+  .tabs a.is-active {
+    border-top-color: var(--cobalt);
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  main {
+    gap: 40px;
+  }
+}
+
+@media (max-width: 380px) {
+  .tabs a {
+    font-size: 12px;
+    padding-left: 0;
+    padding-right: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .events li {
+    flex-wrap: wrap;
+    gap: 2px 12px;
+  }
+  .event-kind {
+    min-width: 5em;
+  }
+}
+
+/* Charts: a finger may slide along them to read values; vertical swipes still scroll the page. */
+.cell,
+.hit {
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (pointer: coarse) {
+  .strip {
+    height: 34px;
+  }
 }
