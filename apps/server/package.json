@@ -25,6 +25,6 @@
     "oui-data": "^2.1.72"
   },
   "devDependencies": {
-    "tsx": "^4.23.15"
+    "tsx": "^4.23.16"
   }
 }
