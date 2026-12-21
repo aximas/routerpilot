@@ -10,5 +10,15 @@ Please do not open a public issue. Use GitHub's "Report a vulnerability" (privat
 - The compatibility report is built on your computer and sent nowhere. Masking works by field names; read the text before you paste it anywhere.
 - Drivers for routers other than the TP-Link Archer C55 are experimental and read-only where possible.
 
+## Hardening in the code
+- Every answer carries `Content-Security-Policy` (no third-party scripts, styles or frames, no `frame-ancestors`), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff` and `Referrer-Policy: no-referrer`.
+- `GET /api/router/raw/:name` masks names, addresses, keys and your router's address the same way the compatibility report does. The unmasked answer is only available from the command line (`routerpilot raw <OBJECT>`), on your own computer.
+- CI runs `pnpm audit` for production dependencies and CodeQL; Dependabot proposes updates weekly.
+
+## Known gaps (tracked in the project plan)
+- The saved router password in `~/.routerpilot/config.json` is not encrypted (file mode `0600`). Do not tick "Remember password" on a shared computer.
+- With `--host 0.0.0.0` the panel has no password of its own. Keep the default `127.0.0.1`.
+- Connecting to a router over plain HTTP sends its password unencrypted across your network, as the router's own admin page does.
+
 ## Out of scope
 Anyone who can run code as your user, or who already has access to your router's admin page.

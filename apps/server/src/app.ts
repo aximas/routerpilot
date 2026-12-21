@@ -34,6 +34,15 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
     }
   });
 
+  // The panel loads nothing from other sites, so the page may not either (and may not be framed).
+  app.addHook('onSend', async (_req, reply) => {
+    reply.header('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
+    reply.header('X-Frame-Options', 'DENY');
+    reply.header('X-Content-Type-Options', 'nosniff');
+    reply.header('Referrer-Policy', 'no-referrer');
+    reply.header('Cross-Origin-Resource-Policy', 'same-origin');
+  });
+
   // Everything that fails is printed to the server console: where (request) and what (error + cause).
   const report = (req: { method: string; url: string }, err: unknown, status: number): void => {
     const e = err instanceof Error ? err : new Error(String(err));
@@ -106,7 +115,9 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
     await service.reboot();
     return { ok: true };
   });
-  app.get<{ Params: { name: string } }>('/api/router/raw/:name', async (req) => service.raw(req.params.name));
+  // Raw answers hold network passwords and serial numbers, so over HTTP they are masked like the report.
+  // The unmasked answer is only available from the command line: `routerpilot raw <OBJECT>`.
+  app.get<{ Params: { name: string } }>('/api/router/raw/:name', async (req) => service.rawRedacted(req.params.name));
 
   app.get('/api/devices', async () => service.devices());
   app.patch<{ Params: { mac: string }; Body: { name?: string; trusted?: boolean; icon?: string | null; group?: string | null } }>('/api/devices/:mac', async (req) => {

@@ -4,3 +4,6 @@ dist/
 .DS_Store
 coverage/
 .env
+
+# Local AI workspace (skills, rules, plans): not part of the repo
+.claude/

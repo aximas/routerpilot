@@ -16,6 +16,7 @@ import {
 import type { LanNeighbour, WifiScanResult } from '@routerpilot/scanner';
 import type { Collected } from './collector.js';
 import type { ConfigStore } from './config.js';
+import { Redactor } from './redact.js';
 import { buildReport } from './report.js';
 import { bucketFor, type HistoryStore, type MonitoringReport, type SeriesPoint } from './history.js';
 import { guessIcon, isDeviceIcon } from './icons.js';
@@ -306,6 +307,13 @@ export class RouterService {
     const driver = this.require('raw');
     if (!driver.raw) throw new NotSupportedError('raw');
     return driver.raw(name);
+  }
+
+  /** The same answer as `raw`, with names, addresses, keys and the router's own address replaced (for the HTTP API). */
+  async rawRedacted(name: string): Promise<unknown> {
+    const saved = this.deps.config.get().router;
+    const redactor = new Redactor({ secrets: [(this.host ?? '').replace(/^https?:\/\//, ''), saved?.username ?? ''] });
+    return redactor.value(await this.raw(name));
   }
 
   async wifiAnalysis(force = false): Promise<WifiAnalysis> {

@@ -2,17 +2,11 @@
 <html lang="ru">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#F5F6F8" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M2 26 Q9 4 16 26' fill='none' stroke='%231C9A9F' stroke-width='3'/%3E%3Cpath d='M12 26 Q19 8 26 26' fill='none' stroke='%232448B5' stroke-width='3'/%3E%3C/svg%3E" />
     <title>RouterPilot</title>
-    <script>
-      try {
-        var t = localStorage.getItem('routerpilot.theme');
-        if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-        document.documentElement.dataset.theme = t;
-      } catch (e) {}
-    </script>
+    <script src="/theme-init.js"></script>
   </head>
   <body>
     <div id="root"></div>
