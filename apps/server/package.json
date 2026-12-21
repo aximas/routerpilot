@@ -22,7 +22,7 @@
     "@routerpilot/driver-tplink": "workspace:*",
     "@routerpilot/scanner": "workspace:*",
     "fastify": "^5.12.8",
-    "oui-data": "^2.1.72"
+    "oui-data": "^2.1.82"
   },
   "devDependencies": {
     "tsx": "^4.23.15"
