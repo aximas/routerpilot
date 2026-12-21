@@ -21,7 +21,7 @@
     "@routerpilot/driver-openwrt": "workspace:*",
     "@routerpilot/driver-tplink": "workspace:*",
     "@routerpilot/scanner": "workspace:*",
-    "fastify": "^5.12.8",
+    "fastify": "^5.12.10",
     "oui-data": "^2.1.72"
   },
   "devDependencies": {
