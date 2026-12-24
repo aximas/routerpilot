@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { Monitor, Recorder } from '../src/collector.js';
 import { bucketFor, findOutages, HistoryStore } from '../src/history.js';
 import { guessIcon } from '../src/icons.js';
-import { seedDemoHistory } from '../src/demo.js';
+import { DEMO_DEVICES, seedDemoHistory } from '../src/demo.js';
 
 const MIN = 60_000;
 let store: HistoryStore;
@@ -187,9 +187,11 @@ describe('demo history and helpers', () => {
     store = new HistoryStore(':memory:');
     const now = Date.now();
     seedDemoHistory(store, now);
-    expect(store.timelines(now - 24 * 3600_000, bucketFor(24), now).length).toBe(6);
+    expect(store.timelines(now - 24 * 3600_000, bucketFor(24), now).length).toBe(DEMO_DEVICES.length);
     const report = store.monitoring(now - 24 * 3600_000, bucketFor(24, 60_000), now);
     expect(report.outages).toHaveLength(1);
+    // the week view also holds the night outage from two days ago
+    expect(store.monitoring(now - 7 * 24 * 3600_000, bucketFor(168, 60_000), now).outages).toHaveLength(2);
     expect(report.uptimePct).toBeGreaterThan(95);
   });
 

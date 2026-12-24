@@ -9,10 +9,14 @@ import { discoverLan, scanWifi } from '@routerpilot/scanner';
 import { buildApp } from './app.js';
 import { ConfigStore, defaultConfigPath } from './config.js';
 import { Monitor, Recorder, DEFAULT_TARGETS } from './collector.js';
-import { demoWifiScan, seedDemoHistory } from './demo.js';
+import { DEMO_ROUTERS, demoHosts, demoSeedDevices, demoWifiScan, fakeBrand, labelDemoDevices, seedDemoHistory, seedDevicesFrom, type DemoRouter } from './demo.js';
 import { allDrivers } from './drivers.js';
 import { HistoryStore } from './history.js';
 import { RouterService } from './service.js';
+
+const DEFAULT_PORT = 8787;
+// The demo has its own port, so it can run next to the real panel without taking its address.
+const DEMO_PORT = 8788;
 
 const HELP = `RouterPilot — open source panel for your home Wi-Fi router
 
@@ -21,8 +25,9 @@ Usage:
   routerpilot raw <OBJECT>       print a raw router object (for driver debugging), e.g. raw LAN_WLAN
 
 Options:
-  --demo            run against a built-in emulated Archer C50 (no router needed)
-  --port <n>        port for the panel (default 8787)
+  --demo            run against a built-in emulated router with a made-up home (no router needed)
+  --demo-router <x> which emulated router to show: tplink (default), asus, keenetic, mikrotik, openwrt
+  --port <n>        port for the panel (default 8787; 8788 with --demo, so it never collides with the real panel)
   --host <addr>     address to listen on (default 127.0.0.1, only this computer)
   --config <file>   config file (default ~/.routerpilot/config.json)
   --no-open         do not open the browser
@@ -49,7 +54,8 @@ async function main(): Promise<void> {
     allowPositionals: true,
     options: {
       demo: { type: 'boolean', default: false },
-      port: { type: 'string', default: '8787' },
+      'demo-router': { type: 'string', default: 'tplink' },
+      port: { type: 'string' },
       host: { type: 'string', default: '127.0.0.1' },
       config: { type: 'string' },
       'no-open': { type: 'boolean', default: false },
@@ -71,7 +77,6 @@ async function main(): Promise<void> {
   // History lives next to the config; the demo keeps everything in memory.
   const configPath = values.config ?? defaultConfigPath();
   const history = values['no-history'] ? undefined : new HistoryStore(values.demo ? ':memory:' : join(dirname(configPath), 'history.db'));
-  if (history && values.demo) seedDemoHistory(history);
 
   const service = new RouterService({
     history,
@@ -83,8 +88,18 @@ async function main(): Promise<void> {
 
   let emulator: Awaited<ReturnType<typeof startEmulator>> | undefined;
   if (values.demo) {
-    emulator = await startEmulator({ password: 'admin', newDeviceAfterMs: 90_000 });
-    service.attach(tplinkArcher, emulator.url, tplinkArcher.create({ host: emulator.url, password: 'admin' }), 'demo');
+    const brand = values['demo-router'] as DemoRouter;
+    if (!DEMO_ROUTERS.includes(brand)) throw new Error(`--demo-router must be one of: ${DEMO_ROUTERS.join(', ')}`);
+    if (brand === 'tplink') {
+      emulator = await startEmulator({ password: 'admin', newDeviceAfterMs: 90_000, hosts: demoHosts() });
+      service.attach(tplinkArcher, emulator.url, tplinkArcher.create({ host: emulator.url, password: 'admin' }), 'demo');
+      await labelDemoDevices(service);
+      if (history) seedDemoHistory(history, Date.now(), 7, 5 * 60_000, demoSeedDevices());
+    } else {
+      const fake = fakeBrand(brand);
+      service.attach(fake.descriptor, fake.host, fake.driver, 'demo');
+      if (history) seedDemoHistory(history, Date.now(), 7, 5 * 60_000, seedDevicesFrom(await fake.driver.getDevices()));
+    }
   } else {
     await service.init();
   }
@@ -115,7 +130,7 @@ async function main(): Promise<void> {
     monitor.start();
   }
 
-  const port = Number(values.port);
+  const port = Number(values.port ?? (values.demo ? DEMO_PORT : DEFAULT_PORT));
   const listenHost = values.host!;
   const app = await buildApp({
     service,

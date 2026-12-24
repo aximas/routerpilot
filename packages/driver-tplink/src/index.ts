@@ -4,7 +4,7 @@ import { TpLinkCgiGdprDriver } from './driver.js';
 export { CgiGdprClient, RouterBusyError, TpLinkError } from './client.js';
 export { TpLinkCgiGdprDriver, parseChannelList } from './driver.js';
 export * from './protocol.js';
-export { startEmulator, type EmulatorOptions, type RunningEmulator } from './emulator.js';
+export { startEmulator, type EmulatorHost, type EmulatorOptions, type RunningEmulator } from './emulator.js';
 
 export const tplinkArcher: DriverDescriptor = {
   id: 'tplink-archer-gdpr',

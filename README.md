@@ -77,6 +77,13 @@ pnpm demo     # try it with the built-in emulated Archer C50, no router needed
 pnpm start    # the real thing: opens http://localhost:8787
 ```
 
+Just want to look around? One command builds the project and opens a fully filled-in demo (a made-up home with 14 devices, names, groups, a week of history, two internet outages; nothing is saved and no router is touched):
+
+```bash
+pnpm install && pnpm mock         # opens http://localhost:8788, next to the real panel on 8787
+pnpm demo --demo-router asus   # the same panel on another brand: asus, keenetic, mikrotik, openwrt (smaller data)
+```
+
 The panel opens in your browser. Pick your router model, enter the address (usually `192.168.0.1`) and the password you use for the router web page.
 
 ### Scanning the air per OS

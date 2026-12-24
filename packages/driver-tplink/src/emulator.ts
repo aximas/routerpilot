@@ -23,6 +23,8 @@ export interface EmulatorOptions {
   statsInterval?: number;
   /** Report Traffic Statistics entries with an empty macAddress, so drivers must match by IP. */
   statsWithoutMac?: boolean;
+  /** Replaces the built-in six devices (the demo uses this for a fuller home). */
+  hosts?: EmulatorHost[];
 }
 
 export interface RunningEmulator {
@@ -37,7 +39,8 @@ interface Radio {
   attrs: Record<string, string>;
 }
 
-interface Host {
+/** One device in the emulated router's host table. connType: 0 cable, 1 Wi-Fi 2.4 GHz, 3 Wi-Fi 5 GHz. */
+export interface EmulatorHost {
   mac: string;
   ip: string;
   hostName: string;
@@ -49,7 +52,7 @@ interface Host {
 interface EmulatorState {
   radios: Radio[];
   guest: Record<string, boolean>;
-  hosts: Host[];
+  hosts: EmulatorHost[];
   rebootCount: number;
   wanName: string;
 }
@@ -102,13 +105,14 @@ function initialState(): EmulatorState {
   };
 }
 
-const UNKNOWN_DEVICE: Host = { mac: 'DE:AD:2B:77:10:5F', ip: '192.168.0.117', hostName: '', connType: 1, totalRx: 1_000_000, totalTx: 300_000 };
+const UNKNOWN_DEVICE: EmulatorHost = { mac: 'DE:AD:2B:77:10:5F', ip: '192.168.0.117', hostName: '', connType: 1, totalRx: 1_000_000, totalTx: 300_000 };
 
 export async function startEmulator(options: EmulatorOptions = {}): Promise<RunningEmulator> {
   const username = options.username ?? 'admin';
   const password = options.password ?? 'admin';
   const rsaMode = options.rsaMode ?? 'pkcs1';
   const state = initialState();
+  if (options.hosts) state.hosts = options.hosts.map((h) => ({ ...h }));
 
   const { privateKey } = generateKeyPairSync('rsa', { modulusLength: 512 });
   const jwk = privateKey.export({ format: 'jwk' });
