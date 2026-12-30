@@ -36,8 +36,13 @@ export class HuaweiClient {
   }
 
   async login(): Promise<void> {
-    const tokenRes = await httpRequest(`${this.options.host}/asp/GetRandCount.asp`, { method: 'POST', timeoutMs: this.options.timeoutMs, fetch: this.options.fetch });
-    const token = tokenRes.text.replace(/^\uFEFF/, '').trim();
+    // The browser signs in with the token written into the login page (`function GetRandCnt() { return '...'; }`).
+    const loginPage = await httpRequest(`${this.options.host}/`, { timeoutMs: this.options.timeoutMs, fetch: this.options.fetch });
+    let token = /GetRandCnt\(\)\s*\{\s*return\s*'([0-9a-f]{8,64})'/i.exec(loginPage.text)?.[1];
+    if (!token) {
+      const res = await httpRequest(`${this.options.host}/asp/GetRandCount.asp`, { method: 'POST', timeoutMs: this.options.timeoutMs, fetch: this.options.fetch });
+      token = res.text.replace(/^\uFEFF/, '').trim();
+    }
     if (!/^[0-9a-f]{8,64}$/i.test(token)) throw new RouterError('This is not a Huawei terminal: it gave no sign-in token');
 
     const res = await httpRequest(`${this.options.host}/login.cgi`, {
@@ -45,7 +50,7 @@ export class HuaweiClient {
       headers: { 'Content-Type': FORM, Cookie: 'Cookie=body:Language:english:id=-1;path=/', Referer: `${this.options.host}/` },
       body: new URLSearchParams({
         UserName: this.options.username,
-        PassWord: Buffer.from(this.options.password).toString('base64'),
+        PassWord: Buffer.from(this.options.password, 'latin1').toString('base64'),
         Language: 'english',
         'x.X_HW_Token': token,
       }).toString(),
@@ -58,8 +63,12 @@ export class HuaweiClient {
       this.cookie = sid;
       return;
     }
-    if (/LockLeftTime\s*=\s*'[1-9]/.test(res.text) || /frame013/.test(res.text)) {
-      throw new HuaweiLockedError('The terminal blocks sign-in for a minute after wrong passwords. Wait a minute and try again');
+    // The login page reports what went wrong in its own variables: wrong tries so far and the seconds left in a lock-out.
+    const after = await httpRequest(`${this.options.host}/`, { timeoutMs: this.options.timeoutMs, fetch: this.options.fetch });
+    const num = (name: string) => Number(new RegExp(`var\\s+${name}\\s*=\\s*'(\\d+)'`).exec(after.text)?.[1] ?? 0);
+    const left = num('LockLeftTime');
+    if (left > 0 || num('FailStat') === 1 || num('ModeCheckTimes') >= 3) {
+      throw new HuaweiLockedError(`The terminal blocks sign-in after wrong passwords${left > 0 ? ` for another ${left} s` : ''}. Wait a minute and try again`);
     }
     throw new AuthError();
   }
@@ -79,7 +88,8 @@ export class HuaweiClient {
       fetch: this.options.fetch,
     });
     // A lost session answers a redirect or the login page itself, never data.
-    const lost = res.status === 302 || res.status === 401 || /var\s+LoginTimes\b/.test(res.text.slice(0, 4000));
+    // Without a session a data page is a small "Waiting..." page that sends the browser to the login page.
+    const lost = res.status === 302 || res.status === 401 || /var\s+LoginTimes\b/.test(res.text.slice(0, 4000)) || (res.text.length < 2000 && /top\.location\.replace/.test(res.text));
     if (lost) {
       if (retried) throw new AuthError();
       this.cookie = undefined;

@@ -19,7 +19,13 @@ export interface FakeHuawei {
   logins: () => number;
 }
 
-const LOGIN_PAGE = (model: string) => `\uFEFF<html><head><script>var LoginTimes = '0';\nvar ProductName = '${model}';\nvar errloginlockNum = '3';</script></head><body></body></html>`;
+const LOGIN_PAGE = (model: string, token: string, state: { tries: number; left: number; fail: boolean }) =>
+  `\uFEFF<html><head><script>function GetRandCnt() { return '${token}'; }\nvar FailStat ='${state.fail ? 1 : 0}';\nvar LoginTimes = '${state.tries}';\nvar ModeCheckTimes = '0';\nvar LockLeftTime = '${state.left}';\nvar ProductName = '${model}';\nvar errloginlockNum = '3';</script></head><body></body></html>`;
+
+/** What the terminal answers for a data page without a session. */
+const WAITING_PAGE = `<!DOCTYPE html><html><head><title>Waiting...</title><script type="text/javascript">var pageName = '/'; top.location.replace(pageName);</script></head><body></body></html>`;
+
+const newToken = () => Array.from({ length: 32 }, () => '0123456789abcdef'[Math.floor(Math.random() * 16)]).join('');
 
 export function createFakeHuawei(options: FakeHuaweiOptions = {}): FakeHuawei {
   const user = options.username ?? 'root';
@@ -52,23 +58,26 @@ export function createFakeHuawei(options: FakeHuaweiOptions = {}): FakeHuawei {
     const headers = new Headers(init?.headers);
     requests.push(`${method} ${url.pathname}`);
 
-    if (url.pathname === '/' || url.pathname === '/login.asp') return text(LOGIN_PAGE(model));
+    const locked = () => options.lockAfter !== undefined && wrong >= options.lockAfter;
+    if (url.pathname === '/' || url.pathname === '/login.asp') {
+      nextToken = newToken();
+      return text(LOGIN_PAGE(model, nextToken, { tries: wrong, left: locked() ? 60 : 0, fail: locked() }));
+    }
     if (url.pathname === '/asp/GetRandCount.asp') {
-      nextToken = Array.from({ length: 32 }, () => '0123456789abcdef'[Math.floor(Math.random() * 16)]).join('');
+      nextToken = newToken();
       return text(`\uFEFF${nextToken}`);
     }
     if (url.pathname === '/login.cgi' && method === 'POST') {
       logins += 1;
       const form = new URLSearchParams(String(init?.body ?? ''));
-      const locked = options.lockAfter !== undefined && wrong >= options.lockAfter;
       const good = form.get('UserName') === user && form.get('PassWord') === Buffer.from(password).toString('base64') && form.get('x.X_HW_Token') === nextToken;
-      if (!locked && good) {
+      if (!locked() && good) {
         session = `${Math.random().toString(16).slice(2, 14)}abcd`;
         served = 0;
         return text('<html><script>location.replace("/index.asp")</script></html>', { headers: { 'Set-Cookie': `Cookie=sid=${session}:Language:english:id=1;path=/;` } });
       }
       wrong += 1;
-      return text(`<html><script>var LockLeftTime = '${locked ? 60 : 0}'; var FailStat = '1';</script>${locked ? ' frame013' : ''}</html>`, { headers: { 'Set-Cookie': 'Cookie=body:Language:english:id=-1;path=/' } });
+      return text('<html><script>location.replace("/login.asp")</script></html>', { headers: { 'Set-Cookie': 'Cookie=body:Language:english:id=-1;path=/' } });
     }
 
     const page = dataPages[url.pathname];
@@ -76,7 +85,7 @@ export function createFakeHuawei(options: FakeHuaweiOptions = {}): FakeHuawei {
     const cookie = headers.get('cookie') ?? '';
     served += 1;
     if (options.expireAfter !== undefined && served > options.expireAfter) session = undefined;
-    if (!session || !cookie.includes(`sid=${session}`)) return text(LOGIN_PAGE(model));
+    if (!session || !cookie.includes(`sid=${session}`)) return text(WAITING_PAGE);
     return text(`\uFEFF${page}`);
   }) as typeof fetch;
 

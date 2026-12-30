@@ -22,10 +22,11 @@ describe('Huawei EchoLife driver', () => {
     await expect(setup({}, 'nope').driver.getInfo()).rejects.toBeInstanceOf(AuthError);
   });
 
-  it('explains the lock-out after wrong passwords', async () => {
-    const { driver } = setup({ lockAfter: 1 }, 'nope');
+  it('explains the lock-out after wrong passwords, using what the login page reports', async () => {
+    const { driver } = setup({ lockAfter: 2 }, 'nope');
     await expect(driver.getInfo()).rejects.toBeInstanceOf(AuthError); // first wrong try
-    await expect(driver.getInfo()).rejects.toBeInstanceOf(HuaweiLockedError);
+    await expect(driver.getInfo()).rejects.toBeInstanceOf(HuaweiLockedError); // the second one locks the terminal
+    await expect(driver.getInfo()).rejects.toThrow(/another 60 s/);
   });
 
   it('reads model and firmware', async () => {
