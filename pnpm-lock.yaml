@@ -29,6 +29,9 @@ importers:
       '@routerpilot/driver-asus':
         specifier: workspace:*
         version: link:../../packages/driver-asus
+      '@routerpilot/driver-huawei':
+        specifier: workspace:*
+        version: link:../../packages/driver-huawei
       '@routerpilot/driver-keenetic':
         specifier: workspace:*
         version: link:../../packages/driver-keenetic
@@ -86,6 +89,12 @@ importers:
   packages/core: {}
 
   packages/driver-asus:
+    dependencies:
+      '@routerpilot/core':
+        specifier: workspace:*
+        version: link:../core
+
+  packages/driver-huawei:
     dependencies:
       '@routerpilot/core':
         specifier: workspace:*

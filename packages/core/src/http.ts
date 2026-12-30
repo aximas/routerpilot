@@ -43,6 +43,8 @@ export interface HttpOptions {
   body?: string;
   timeoutMs?: number;
   fetch?: typeof fetch;
+  /** `manual` keeps the redirect answer itself (some sign-ins set the cookie on it). Default: follow. */
+  redirect?: 'follow' | 'manual';
 }
 
 /**
@@ -56,6 +58,7 @@ export async function httpRequest(url: string, options: HttpOptions = {}): Promi
       method: options.method ?? 'GET',
       headers: options.headers,
       body: options.body,
+      redirect: options.redirect,
       signal: AbortSignal.timeout(options.timeoutMs ?? 15_000),
     });
     return { status: res.status, text: await res.text(), headers: res.headers };

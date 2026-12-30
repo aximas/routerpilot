@@ -14,6 +14,7 @@ export default defineConfig({
       '@routerpilot/driver-mikrotik': src('driver-mikrotik'),
       '@routerpilot/driver-keenetic': src('driver-keenetic'),
       '@routerpilot/driver-asus': src('driver-asus'),
+      '@routerpilot/driver-huawei': src('driver-huawei'),
     },
   },
   test: {

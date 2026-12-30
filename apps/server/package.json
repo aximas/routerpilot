@@ -16,6 +16,7 @@
     "@fastify/static": "^11.0.0",
     "@routerpilot/core": "workspace:*",
     "@routerpilot/driver-asus": "workspace:*",
+    "@routerpilot/driver-huawei": "workspace:*",
     "@routerpilot/driver-keenetic": "workspace:*",
     "@routerpilot/driver-mikrotik": "workspace:*",
     "@routerpilot/driver-openwrt": "workspace:*",

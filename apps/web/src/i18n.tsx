@@ -107,6 +107,8 @@ const ru = {
   connect: 'Подключить',
   connecting: 'Подключаюсь…',
   skipSetup: 'Пропустить: только эфир и устройства в сети',
+  notListed: 'Вашего роутера нет в списке? Нажмите «Пропустить»: панель всё равно покажет эфир и устройства в сети, но без входа на роутер.',
+  requestRouter: 'Попросить добавить модель',
   // devices: icons and groups
   iconLabel: 'Тип',
   iconAuto: 'Определить автоматически',
@@ -309,6 +311,8 @@ const en: Dict = {
   connect: 'Connect',
   connecting: 'Connecting…',
   skipSetup: 'Skip: air and network scan only',
+  notListed: 'Your router is not in the list? Press "Skip": the panel still shows the air and the devices on your network, just without signing in to the router.',
+  requestRouter: 'Ask for this model',
   // devices: icons and groups
   iconLabel: 'Type',
   iconAuto: 'Detect automatically',

@@ -44,6 +44,7 @@ Everything runs on your computer. The router password never leaves it.
 | **MikroTik RouterOS 7.1+** (REST API; `wifi` and legacy `wireless`) | Emulator only | *Experimental.* Devices, Wi-Fi, WAN, reboot. Read-only |
 | **Keenetic** (NDMS 3.x/4.x, web API) | Emulator only | *Experimental.* Devices, Wi-Fi, WAN, reboot. Read-only |
 | **ASUS** (AsusWRT, stock and Merlin) | Emulator only | *Experimental.* Devices, Wi-Fi, WAN, reboot. Read-only |
+| **Huawei EchoLife** GPON terminals (HG8145V5, EG8145V5) | Emulator only | *Experimental.* Model, firmware, connected devices. Read-only; written from the login page and from memory of the firmware's data pages, so the device list may need fixing |
 | Any other router | n/a | Air scan and network scan only |
 
 A driver moves from *experimental* to *verified* after two independent compatibility reports on different firmware versions.
@@ -56,7 +57,7 @@ Want your router supported? See [CONTRIBUTING.md](CONTRIBUTING.md): a driver is 
 
 ## Helping verify a driver
 
-The OpenWrt, MikroTik, Keenetic and ASUS drivers were written from the vendors' documentation and tested against emulators only. If you own one of these routers, connect it, open the *Router* page and press **Build report**. The report holds what the driver understood and the raw answers of your router, with addresses, names, network names and keys replaced. Nothing is sent: read it, then paste it into a new issue. That is enough to fix the driver for your firmware.
+The OpenWrt, MikroTik, Keenetic, ASUS and Huawei drivers were written from the vendors' documentation and tested against emulators only. If you own one of these routers, connect it, open the *Router* page and press **Build report**. The report holds what the driver understood and the raw answers of your router, with addresses, names, network names and keys replaced. Nothing is sent: read it, then paste it into a new issue. That is enough to fix the driver for your firmware.
 
 ## Known limitations
 

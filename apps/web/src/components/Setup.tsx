@@ -89,6 +89,13 @@ export function Setup({ status, onConnected, onSkip, describeError, reason }: Pr
           {selected && selected.testedModels.length > 0 && <small>{t.tested(selected.testedModels.join(', '))}</small>}
         </label>
 
+        <p className="muted">
+          {t.notListed}{' '}
+          <a href="https://github.com/aximas/routerpilot/issues/new?template=router-request.yml" target="_blank" rel="noreferrer noopener">
+            {t.requestRouter}
+          </a>
+        </p>
+
         {selected?.maturity === 'experimental' && <p className="notice">{t.experimentalNote}</p>}
 
         <label className="field">
