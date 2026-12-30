@@ -87,7 +87,8 @@ const ru = {
   rebootConfirm: 'Интернет пропадёт примерно на минуту.',
   rebootYes: 'Да, перезагрузить',
   rebooting: 'Роутер перезагружается. Панель переподключится сама.',
-  disconnect: 'Отключить роутер от панели',
+  disconnect: 'Отключить роутер / сменить адрес',
+  changeAddress: 'Сменить адрес роутера',
 
   setupTitle: 'Подключите роутер',
   setupLead: 'Панель зайдёт на роутер так же, как вы заходите на его страницу в браузере. Пароль не покидает этот компьютер.',
@@ -288,7 +289,8 @@ const en: Dict = {
   rebootConfirm: 'Internet will be down for about a minute.',
   rebootYes: 'Yes, reboot',
   rebooting: 'The router is rebooting. The panel will reconnect by itself.',
-  disconnect: 'Disconnect router from panel',
+  disconnect: 'Disconnect router / change address',
+  changeAddress: 'Change router address',
 
   setupTitle: 'Connect your router',
   setupLead: 'The panel signs in to the router the same way you do in the browser. Your password never leaves this computer.',

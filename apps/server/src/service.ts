@@ -70,6 +70,19 @@ export interface ServiceDeps {
 
 export class ValidationError extends Error {}
 
+/** "192.168.100.1/", " tplinkwifi.net " or "https://10.0.0.1:8443/index.html" -> scheme://host[:port]. */
+export function normalizeHost(raw: string): string {
+  const text = raw.trim();
+  const withScheme = /^https?:\/\//i.test(text) ? text : `http://${text}`;
+  try {
+    const url = new URL(withScheme);
+    if (!url.hostname) throw new Error('empty host');
+    return url.origin;
+  } catch {
+    throw new ValidationError(`"${raw}" is not a valid router address`);
+  }
+}
+
 export class RouterService {
   mode: Mode = 'none';
   private driver: RouterDriver | undefined;
@@ -125,7 +138,7 @@ export class RouterService {
     if (!descriptor) throw new ValidationError(`Unknown driver ${input.driverId}`);
     if (!input.host || !input.password) throw new ValidationError('Router address and password are required');
 
-    const host = /^https?:\/\//.test(input.host) ? input.host : `http://${input.host}`;
+    const host = normalizeHost(input.host);
     const driver = descriptor.create({ host, username: input.username, password: input.password });
     const info = await driver.getInfo(); // throws AuthError / network errors before we save anything
 

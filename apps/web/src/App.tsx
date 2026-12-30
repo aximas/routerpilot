@@ -33,6 +33,7 @@ export function App() {
   const [analysis, setAnalysis] = useState<WifiAnalysis>();
   const [scanning, setScanning] = useState(false);
   const [error, setError] = useState<string>();
+  const [unreachable, setUnreachable] = useState(false);
   const [firstRun, setFirstRun] = useState(false);
   const [signInReason, setSignInReason] = useState<string>();
   const statusRef = useRef<Status | undefined>(undefined);
@@ -67,6 +68,7 @@ export function App() {
         setSignInReason(describeError(err));
         return;
       }
+      setUnreachable(err instanceof ApiError && err.code === 'unreachable' && statusRef.current?.mode === 'router');
       setError(describeError(err));
     },
     [describeError],
@@ -148,6 +150,21 @@ export function App() {
   useEffect(() => {
     if (ready && !connected && route === '/router') navigate('/devices');
   }, [ready, connected, route, navigate]);
+
+  // The saved router does not answer (the computer moved to another network): back to the form with the address editable.
+  async function changeAddress() {
+    try {
+      await api.disconnect(true);
+    } catch (err) {
+      return setError(describeError(err));
+    }
+    setStatus((s) => (s ? { ...s, mode: 'none', capabilities: [], driver: undefined, host: undefined } : s));
+    setSkipSetup(false);
+    setOverview(undefined);
+    setRadios(undefined);
+    setError(undefined);
+    setUnreachable(false);
+  }
 
   const refreshWifi = () => {
     void loadRadios();
@@ -251,7 +268,12 @@ export function App() {
       {error && (
         <p className="notice notice-error page-error" role="alert">
           {error}
-          <button className="link" onClick={() => setError(undefined)}>
+          {unreachable && (
+            <button className="link" onClick={() => void changeAddress()}>
+              {t.changeAddress}
+            </button>
+          )}
+          <button className="link" onClick={() => { setError(undefined); setUnreachable(false); }}>
             ×
           </button>
         </p>
